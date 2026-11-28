@@ -11,9 +11,11 @@ SUPPORTED_VERSIONS = ("3.0.", "3.1.")
 def _resolve_local_ref(document: dict[str, Any], schema: Any) -> Any:
     if not isinstance(schema, dict):
         return schema
-    ref = schema.get("$ref")
-    if not ref:
+    if "$ref" not in schema:
         return schema
+    ref = schema["$ref"]
+    if not isinstance(ref, str) or not ref:
+        raise OpenAPIParseError("A $ref value must be a non-empty string.")
     if not ref.startswith("#/"):
         return {"type": "object", "description": f"External reference not resolved: {ref}"}
     current: Any = document
