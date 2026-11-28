@@ -165,6 +165,20 @@ curl -X POST "http://127.0.0.1:8000/api/v1/test-cases/generate?include_positive=
 
 > В репозитории также есть пример спецификации `examples/petstore.yaml`. Текущий endpoint принимает JSON в теле запроса; загрузка YAML-файлов напрямую пока не реализована.
 
+### Пример вызова из Windows PowerShell
+
+Из корневой папки проекта при запущенном API:
+
+```powershell
+$spec = Get-Content -Raw -Encoding UTF8 examples/petstore.json
+$result = Invoke-RestMethod -Method Post `
+  -Uri 'http://127.0.0.1:8000/api/v1/test-cases/generate' `
+  -ContentType 'application/json' -Body $spec
+$result | ConvertTo-Json -Depth 100
+```
+
+Для сохранения результата в файл выполните `$result | ConvertTo-Json -Depth 100 | Set-Content -Encoding UTF8 test-cases.json`.
+
 ### Проверка состояния приложения
 
 `GET /health`
