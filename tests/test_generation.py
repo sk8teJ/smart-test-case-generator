@@ -36,3 +36,18 @@ def test_rejects_missing_paths():
     invalid = {"openapi": "3.0.3", "info": {"title": "Broken", "version": "1"}}
     response = client.post("/api/v1/test-cases/generate", json=invalid)
     assert response.status_code == 422
+
+
+def test_rejects_malformed_reference_values():
+    for ref in (123, True, None, "", [], {}):
+        invalid = {
+            "openapi": "3.0.3",
+            "info": {"title": "Broken reference", "version": "1"},
+            "paths": {"/items": {"get": {
+                "parameters": [{"$ref": ref}],
+                "responses": {"200": {"description": "OK"}},
+            }}},
+        }
+        response = client.post("/api/v1/test-cases/generate", json=invalid)
+        assert response.status_code == 422, ref
+        assert response.json()["detail"] == "A $ref value must be a non-empty string."
